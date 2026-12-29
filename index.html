@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-PE" data-paleta="grafito">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#141517">
+  <meta name="description" content="Web de ejemplo hecha por SYVEX para una barbería inventada.">
+  <title>La Raya · barbería de ejemplo</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Raya · web de ejemplo para barberías">
+  <meta property="og:description" content="Cortes en 3D, probador y reservas. Ejemplo hecho por SYVEX.">
+  <meta property="og:url" content="https://arluxxx.github.io/la-raya/">
+  <meta property="og:image" content="https://arluxxx.github.io/la-raya/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23141517'/%3E%3Cpath d='M13.24 34.5A16 16 0 0 1 26.76 5.5Z' transform='translate(-1 -1.8)' fill='%23ecebe7'/%3E%3Cpath d='M26.76 5.5A16 16 0 0 1 13.24 34.5Z' transform='translate(1 1.8)' fill='%23c3a877'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="barra">
+    <a class="marca" href="#/inicio" aria-label="La Raya, inicio"></a>
+    <nav class="enlaces" aria-label="Principal">
+      <a href="#/inicio">Inicio</a>
+      <a href="#/probador">Probador</a>
+      <a href="#/cortes">Cortes</a>
+      <a href="#/equipo">Equipo</a>
+      <a href="#/dueno">El dueño</a>
+      <a href="#/cuenta">Mi cuenta</a>
+    </nav>
+    <a class="boton chico" href="#/reservar">Reservar</a>
+    <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+  </header>
+
+  <nav id="menu" class="menu" aria-label="Menú" hidden>
+    <a href="#/inicio" style="--i:0">Inicio</a>
+    <a href="#/probador" style="--i:1">Probador</a>
+    <a href="#/cortes" style="--i:2">Cortes</a>
+    <a href="#/equipo" style="--i:3">Equipo</a>
+    <a href="#/dueno" style="--i:4">El dueño</a>
+    <a href="#/cuenta" style="--i:5">Mi cuenta</a>
+    <a href="#/reservar" style="--i:6">Reservar</a>
+  </nav>
+
+  <div id="pelaje" aria-hidden="true"></div>
+  <canvas id="tres" aria-hidden="true"></canvas>
+
+  <main id="vista" tabindex="-1"></main>
+  <footer id="pie" class="pie"></footer>
+
+  <div id="telon" aria-hidden="true">
+    <div class="tela a"><p class="tela-nombre"></p></div>
+    <div class="tela b"><p class="tela-nombre"></p></div>
+    <div class="tela-tijera"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="7" r="2.8"/><circle cx="5" cy="17" r="2.8"/><path class="hoja-a" d="M7.4 8.6 22 15.4"/><path class="hoja-b" d="M7.4 15.4 22 8.6"/></g></svg></div>
+  </div>
+
+  <aside id="asistente">
+    <div class="as-panel" data-ui hidden role="dialog" aria-label="Asistente de la barbería">
+      <div class="as-cabeza"><p><b>Asistente de La Raya</b><br><small>Demostración</small></p><button type="button" class="as-cerrar">Cerrar</button></div>
+      <ul class="as-hilo" aria-live="polite"></ul>
+      <div class="as-rapidas">
+        <button type="button">¿A qué hora abren?</button>
+        <button type="button">¿Cuánto cuesta?</button>
+        <button type="button">¿Hay turno hoy?</button>
+        <button type="button">¿Qué corte me queda?</button>
+        <button type="button">¿Dónde están?</button>
+      </div>
+      <form class="as-form"><label class="solo-lectores" for="as-texto">Tu pregunta</label><input id="as-texto" autocomplete="off" placeholder="Escribe tu pregunta"><button type="submit" class="boton chico">Enviar</button></form>
+    </div>
+    <button type="button" class="as-boton" aria-expanded="false">¿Dudas?</button>
+  </aside>
+
+  <noscript><p style="padding:2rem">Esta web de ejemplo necesita JavaScript para funcionar.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
