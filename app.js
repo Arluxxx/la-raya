@@ -49,7 +49,12 @@ function pintar(nombre, q) {
 const telon = $("#telon");
 let ocupado = false;
 let otraVez = false;
+// Las reservas se hacen en la página de La Raya en SYVEX, así llegan a su panel.
+const RESERVAS = "https://syvex-web.onrender.com/reservas/la-raya";
+
 async function navegar() {
+  // `replace`: al volver atrás se regresa a donde se estaba, sin rebotar otra vez a reservas.
+  if (leerRuta().nombre === "reservar") return location.replace(RESERVAS);
   if (ocupado) return (otraVez = true);
   ocupado = true;
   const { nombre, q } = leerRuta();
@@ -110,7 +115,7 @@ function pintarPie() {
     </div>
   </div>
   <div class="legal">
-    <p>Web de ejemplo hecha por SYVEX. La barbería, las personas, la dirección y los precios son inventados. El personaje 3D es propio, sobre el cuerpo base libre de MakeHuman (CC0). Fotos de archivo libres (CC0) vía rawpixel, entre ellas de Carol M. Highsmith y la Library of Congress: no muestran un local nuestro.</p>
+    <p>Web de ejemplo hecha por SYVEX. La barbería, las personas, la dirección y los precios son inventados. El personaje 3D es propio, sobre el cuerpo base libre de MakeHuman (CC0). Fotos de archivo libres (CC0) vía rawpixel, entre ellas de Carol M. Highsmith y la Library of Congress: no muestran un local nuestro. Las reservas sí se guardan, en un panel de demostración: usa un nombre y un celular inventados.</p>
     <button type="button" class="enlace" data-arriba>Volver arriba</button>
   </div>`;
   $("[data-arriba]").addEventListener("click", () => scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }));
