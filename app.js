@@ -53,8 +53,12 @@ let otraVez = false;
 const RESERVAS = "https://syvex-web.onrender.com/reservas/la-raya";
 
 async function navegar() {
-  // `replace`: al volver atrás se regresa a donde se estaba, sin rebotar otra vez a reservas.
-  if (leerRuta().nombre === "reservar") return location.replace(RESERVAS);
+  // Si se llega a «reservar» sin pulsar un enlace, se abre el chat; sin chat todavía, su página entera.
+  if (leerRuta().nombre === "reservar") {
+    if (!abrirChat()) return location.replace(RESERVAS);
+    history.replaceState(null, "", `#/${actual ?? "inicio"}`);
+    if (actual) return;
+  }
   if (ocupado) return (otraVez = true);
   ocupado = true;
   const { nombre, q } = leerRuta();
@@ -103,7 +107,7 @@ function pintarPie() {
     <div class="pie-marca" data-in>
       <p class="pie-logo">${MARCA}<span>La Raya</span></p>
       <p>Jr. Los Peines 214, Lima<br>10 am a 8 pm, todos los días</p>
-      <button type="button" class="enlace" data-wa-pie>Escríbenos por WhatsApp</button>
+      <button type="button" class="enlace" data-chat-pie>Escríbenos por el chat</button>
     </div>
     <nav class="pie-enlaces" aria-label="Pie" data-in style="--d:80ms">
       <a href="#/probador">Probador</a><a href="#/cortes">Cortes</a><a href="#/equipo">Equipo</a>
@@ -119,7 +123,7 @@ function pintarPie() {
     <button type="button" class="enlace" data-arriba>Volver arriba</button>
   </div>`;
   $("[data-arriba]").addEventListener("click", () => scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }));
-  $("[data-wa-pie]").addEventListener("click", () => abrirAsistente("En tu web, este botón abre tu WhatsApp con el mensaje ya escrito. En la maqueta no llama a nadie."));
+  $("[data-chat-pie]").addEventListener("click", () => abrirChat() || location.assign(RESERVAS));
   $$("[data-paleta-boton]").forEach((b) =>
     b.addEventListener("click", () => {
       guardar({ paleta: b.dataset.paletaBoton });
@@ -129,61 +133,13 @@ function pintarPie() {
   $$("[data-in]", $("#pie")).forEach((el) => ojo.observe(el));
 }
 
-/* ───────────── Asistente (demostración) ───────────── */
-const hilo = $(".as-hilo");
-const panel = $(".as-panel");
-const boton = $(".as-boton");
-
-function burbuja(quien, html) {
-  const li = document.createElement("li");
-  if (quien === "yo") li.className = "yo";
-  li.innerHTML = html;
-  hilo.append(li);
-  hilo.scrollTop = hilo.scrollHeight;
-  return li;
-}
-function abrirAsistente(mensaje) {
-  panel.hidden = false;
-  boton.hidden = true;
-  boton.setAttribute("aria-expanded", "true");
-  if (!hilo.children.length) burbuja("bot", "¡Hola! Pregúntame por horarios, precios o turnos.");
-  if (mensaje) burbuja("bot", esc(mensaje));
-}
-function cerrarAsistente() {
-  panel.hidden = true;
-  boton.hidden = false;
-  boton.setAttribute("aria-expanded", "false");
-  boton.focus();
-}
-function responder(pregunta) {
-  const p = pregunta.toLowerCase();
-  const t = primerTurno();
-  let r = "Eso lo puede ver el equipo. Te dejo la reserva aquí: <a href='#/reservar'>reservar mi hora</a>.";
-  if (/queda|recomien|cara|estilo|prob/.test(p)) r = "Pruébalo en el <a href='#/probador'>probador 3D</a>, o responde 3 preguntas en <a href='#/cortes'>Cortes</a>.";
-  else if (/reserv|cita|separ/.test(p)) r = "Claro. <a href='#/reservar'>Reserva aquí</a>: corte, barbero y hora.";
-  else if (/hay turno|hoy|libre|disponib/.test(p)) r = t ? `El próximo turno libre es ${t.texto}, con ${t.nombre}. <a href='#/reservar?barbero=${t.id}'>Tomarlo</a>` : "Esta semana está llena.";
-  else if (/hora|abr|cierr|atiend/.test(p)) r = `${abierto()}. Atendemos todos los días de 10 am a 8 pm.`;
-  else if (/cuesta|precio|cuánto|cuanto|vale/.test(p)) r = "Degradado S/ 35, clásico S/ 30, barba S/ 22 y corte con barba S/ 50.";
-  else if (/dónde|donde|direc|ubic/.test(p)) r = "Jr. Los Peines 214, Lima. Es una dirección de ejemplo.";
-  burbuja("yo", esc(pregunta));
-  const esperando = burbuja("bot", '<span class="escribiendo" aria-label="Escribiendo"><i></i><i></i><i></i></span>');
-  setTimeout(() => {
-    esperando.innerHTML = r;
-    hilo.scrollTop = hilo.scrollHeight;
-  }, 700);
-}
-boton.addEventListener("click", () => abrirAsistente());
-$(".as-cerrar").addEventListener("click", cerrarAsistente);
-$$(".as-rapidas button").forEach((b) => b.addEventListener("click", () => responder(b.textContent)));
-$(".as-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const campo = $("#as-texto");
-  const texto = campo.value.trim().slice(0, 120);
-  if (texto) responder(texto);
-  campo.value = "";
+/* ───────────── El chat de reservas (SYVEX) ───────────── */
+// El círculo de abajo a la derecha lo pone asistente.js. «Reservar» lo abre; devuelve false si aún no cargó.
+const abrirChat = () => !dispatchEvent(new CustomEvent("syvex-asistente:abrir", { cancelable: true }));
+addEventListener("click", (e) => {
+  const enlace = e.target instanceof Element ? e.target.closest('a[href^="#/reservar"]') : null;
+  if (enlace && abrirChat()) e.preventDefault();
 });
-hilo.addEventListener("click", (e) => e.target.closest("a") && cerrarAsistente());
-addEventListener("asistente", (e) => abrirAsistente(e.detail));
 
 /* ───────────── Menú del celular ───────────── */
 const menu = $("#menu");
@@ -199,7 +155,6 @@ menu.addEventListener("click", (e) => e.target.closest("a") && ponerMenu(false))
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!menu.hidden) ponerMenu(false);
-    if (!panel.hidden) cerrarAsistente();
   }
 });
 $(".saltar").addEventListener("click", (e) => {
@@ -211,7 +166,7 @@ $(".saltar").addEventListener("click", (e) => {
 if (!quieto && matchMedia("(pointer: fine)").matches) {
   let ultimo = null;
   addEventListener("pointermove", (e) => {
-    const b = e.target instanceof Element ? e.target.closest(".boton, .as-boton") : null;
+    const b = e.target instanceof Element ? e.target.closest(".boton") : null;
     if (ultimo && ultimo !== b) ultimo.style.translate = "";
     if (b) {
       const r = b.getBoundingClientRect();
@@ -374,10 +329,6 @@ function cuadro(t) {
   requestAnimationFrame(cuadro);
   const y = scrollY;
   barra.classList.toggle("solida", y > 24);
-  // En la portada y mientras se ve el corte, el botón del asistente se quita de en medio.
-  const enVivo = actual === "inicio" ? $(".en-vivo")?.getBoundingClientRect() : null;
-  const enCorte = !!enVivo && enVivo.top < innerHeight * 0.5 && enVivo.bottom > innerHeight * 0.5;
-  $("#asistente").classList.toggle("oculto", (actual === "inicio" && (y < innerHeight * 0.45 || enCorte) && panel.hidden) || actual === "probador");
   mover3d(t);
 }
 

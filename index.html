@@ -62,23 +62,10 @@
     <div class="tela-tijera"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="5" cy="7" r="2.8"/><circle cx="5" cy="17" r="2.8"/><path class="hoja-a" d="M7.4 8.6 22 15.4"/><path class="hoja-b" d="M7.4 15.4 22 8.6"/></g></svg></div>
   </div>
 
-  <aside id="asistente">
-    <div class="as-panel" data-ui hidden role="dialog" aria-label="Asistente de la barbería">
-      <div class="as-cabeza"><p><b>Asistente de La Raya</b><br><small>Demostración</small></p><button type="button" class="as-cerrar">Cerrar</button></div>
-      <ul class="as-hilo" aria-live="polite"></ul>
-      <div class="as-rapidas">
-        <button type="button">¿A qué hora abren?</button>
-        <button type="button">¿Cuánto cuesta?</button>
-        <button type="button">¿Hay turno hoy?</button>
-        <button type="button">¿Qué corte me queda?</button>
-        <button type="button">¿Dónde están?</button>
-      </div>
-      <form class="as-form"><label class="solo-lectores" for="as-texto">Tu pregunta</label><input id="as-texto" autocomplete="off" placeholder="Escribe tu pregunta"><button type="submit" class="boton chico">Enviar</button></form>
-    </div>
-    <button type="button" class="as-boton" aria-expanded="false">¿Dudas?</button>
-  </aside>
 
   <noscript><p style="padding:2rem">Esta web de ejemplo necesita JavaScript para funcionar.</p></noscript>
   <script type="module" src="app.js"></script>
+  <!-- El chat de reservas de La Raya (SYVEX): círculo abajo a la derecha. -->
+  <script src="chat.js" data-negocio="la-raya" defer></script>
 </body>
 </html>
